@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Melt'in, chocolats fourrés</title>
+<meta name="description" content="Coffrets de chocolats fourrés, pots Melties, sapin et barres kunefa. Choisissez vos douceurs, envoyez votre commande, payez à la réception.">
+<meta property="og:title" content="Melt'in, chocolats fourrés">
+<meta property="og:description" content="Choisissez vos douceurs, envoyez votre commande.">
+<meta property="og:image" content="https://melt-in.store-m.workers.dev/Ressources/coffret48.jpg">
+<meta name="theme-color" content="#2A0F08">
+<link rel="icon" href="Ressources/meltin.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="barre">
+  <a class="logo" href="#haut" aria-label="Melt'in, retour en haut"><img src="Ressources/meltin.png" alt="" width="500" height="500"></a>
+  <nav aria-label="Navigation"><a href="#garnitures">Garnitures</a><a href="#produits">Chocolats</a><a href="#commande">Commander</a></nav>
+  <button class="musique" id="musique" type="button" aria-pressed="false" aria-label="Lancer la musique" title="Musique"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="3" y="9" width="3" height="6" rx="1.5"/><rect x="8" y="5" width="3" height="14" rx="1.5"/><rect x="13" y="8" width="3" height="8" rx="1.5"/><rect x="18" y="4" width="3" height="16" rx="1.5"/></g><path class="barre-off" d="M3 21L21 3" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <button class="panier" id="ouvrir" type="button"><b id="nb">0</b><span id="pilule">Panier</span></button>
+</header>
+
+<main>
+<section class="scene" id="haut">
+  <div class="colle" id="colle">
+    <div class="hero" id="hero">
+      <h1 class="mot fr" id="mot" aria-label="Melt'in">Melt'in</h1>
+      <div class="boite" id="boite"><div><img src="Ressources/hd/coffret48.webp" alt="Coffret Melt'in de 48 chocolats" width="928" height="1152"></div></div>
+      <div class="intro"><p>Choisissez vos douceurs, envoyez votre commande</p><a class="btn" href="#produits">Voir les chocolats</a></div>
+    </div>
+    <div id="couches"></div>
+    <canvas id="liquide" aria-hidden="true"></canvas>
+    <div class="gh"><h2 id="garnitures">Nos garnitures</h2></div>
+    <div class="pts" id="pts" role="group" aria-label="Choisir une garniture"></div>
+  </div>
+</section>
+
+<section class="coeurs" aria-labelledby="t-melties">
+  <h2 class="titre fr" id="t-melties">Pots Melties</h2>
+  <div class="volets" id="v-melties"></div>
+  <h3 class="fr">Barres kunefa</h3>
+  <div class="volets deux" id="v-kunefa"></div>
+</section>
+
+<section class="boutique" aria-labelledby="produits">
+  <svg class="drips" data-c="#2A0F08" aria-hidden="true"></svg>
+  <div class="tete"><h2 class="titre fr" id="produits" style="scroll-margin-top:110px">Nos chocolats</h2><div class="filtres" id="filtres" role="group" aria-label="Aller à une famille"></div></div>
+  <div class="rail" id="rail" tabindex="0" role="region" aria-label="Nos chocolats, à faire défiler"></div>
+  <div class="fil"><div id="fil"></div>
+    <button type="button" id="prec" aria-label="Chocolats précédents"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" id="suiv" aria-label="Chocolats suivants"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+</section>
+
+<section class="finale" id="commande" aria-labelledby="t-cmd">
+  <svg class="drips" data-c="#FFD9E2" aria-hidden="true"></svg>
+  <h2 class="titre fr" id="t-cmd">Ma commande</h2>
+  <ol class="etapes" id="etapes">
+    <li><b aria-hidden="true">1</b><h3>Remplissez votre panier</h3><p>Coffrets, pots, sapin ou barres kunefa.</p></li>
+    <li><b aria-hidden="true">2</b><h3>Envoyez vos informations</h3><p>Nom, téléphone, adresse et date souhaitée.</p></li>
+    <li><b aria-hidden="true">3</b><h3>Nous vous contactons</h3><p>Nous confirmons avec vous. Le paiement se fait à la réception.</p></li>
+  </ol>
+  <button class="btn" type="button" id="ouvrir2">Voir mon panier</button>
+</section>
+</main>
+<footer><svg class="drips" data-c="#E0587F" aria-hidden="true"></svg><img src="Ressources/meltin.png" alt="Logo Melt'in" width="500" height="500" loading="lazy"><p>Made By Malek Ben Jemia - Owner of Melt'in</p></footer>
+
+<dialog id="tiroir" aria-labelledby="t-panier"><div class="dedans">
+  <div class="dt"><h2 class="fr" id="t-panier">Mon panier</h2><button class="fermer" type="button" id="fermer" aria-label="Fermer le panier"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <div id="cart"></div>
+  <form id="form" novalidate>
+    <h3 class="fr">Vos informations</h3>
+    <label for="nom">Nom</label><input id="nom" autocomplete="name">
+    <label for="tel">Téléphone</label><input id="tel" type="tel" autocomplete="tel">
+    <label for="adr">Adresse</label><input id="adr" autocomplete="street-address">
+    <label for="date">Date souhaitée (facultatif)</label><input id="date" type="date">
+    <label for="msg">Message (facultatif)</label><input id="msg" placeholder="Ex. : emballage cadeau">
+    <p id="err" class="err" role="alert"></p>
+    <button class="btn" id="send" type="submit">Envoyer ma commande</button>
+    <p class="note">Nous vous contactons pour confirmer. Le paiement se fait à la réception.</p>
+  </form>
+  <div class="merci" id="merci" hidden><p tabindex="-1">Merci ! Votre commande est bien envoyée. Nous vous contactons très vite.</p><button class="btn" type="button" id="finir">Continuer ma visite</button></div>
+</div></dialog>
+<dialog id="fiche" aria-labelledby="f-nom">
+  <div class="f-nav"><button type="button" class="f-rond" id="f-prec" aria-label="Produit précédent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="f-rond" id="f-suiv" aria-label="Produit suivant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="f-rond" id="f-fermer" aria-label="Fermer la fiche"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <div class="f-media" id="f-media"><img id="f-img" alt=""><video id="f-video" muted loop playsinline preload="none"></video><div class="f-coeur" id="f-coeur" aria-hidden="true"></div>
+    <button type="button" class="f-rond f-pause" id="f-pause" aria-label="Mettre la vidéo en pause" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path class="pa" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="pl" d="M7 3.5v17l14-8.5z"/></svg></button></div>
+  <div class="f-texte" id="f-texte"></div>
+</dialog>
+<div class="sr" id="annonce" aria-live="polite"></div>
+
+<script src="js/produits.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
