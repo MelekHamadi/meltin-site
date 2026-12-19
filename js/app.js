@@ -17,10 +17,26 @@ const volets=(el,L)=>{
 };
 volets($('v-melties'),MELTIES);volets($('v-kunefa'),KUNEFA);
 
+// « Nouveau » : de la date d'ajout jusqu'à DUREE_NOUVEAU heures plus tard
+const finNeuf=p=>{const d=p.nouveau?Date.parse(p.nouveau.trim().replace(' ','T')+'+01:00'):NaN;return Date.now()>=d?d+DUREE_NOUVEAU*36e5:0};
+const neuf=p=>finNeuf(p)>Date.now();
+const NEUFS=PRODUITS.filter(neuf).sort((a,b)=>finNeuf(b)-finNeuf(a));
+
 const stepper=p=>`<div class="qte" data-q="${p.id}" data-n="0"><button type="button" class="aj" data-i="${p.id}" data-d="1" aria-label="Ajouter ${p.nom} au panier">Ajouter</button><button type="button" data-i="${p.id}" data-d="-1" aria-label="Retirer un ${p.nom}">−</button><output>0</output><button type="button" data-i="${p.id}" data-d="1" aria-label="Ajouter un ${p.nom}">+</button></div>`;
-$('rail').innerHTML=PRODUITS.map(p=>`<article class="carte" data-fam="${p.fam}"><div class="im"><img ${src(p.img)} alt="${p.nom}" loading="lazy" draggable="false" onerror="this.remove()"><button type="button" class="voir" data-fiche="${p.id}" aria-label="Découvrir ${p.nom}"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l15-8.5z"/></svg>Découvrir</span></button></div><h3 class="fr" data-fiche="${p.id}">${p.nom}</h3><p>${p.desc}</p><div class="pied"><span class="prix">${p.prix} DT</span>${stepper(p)}</div></article>`).join('');
+$('rail').innerHTML=PRODUITS.map(p=>`<article class="carte${neuf(p)?' neuve':''}" data-fam="${p.fam}"><div class="im"><img ${src(p.img)} alt="${p.nom}" loading="lazy" draggable="false" onerror="this.remove()"><button type="button" class="voir" data-fiche="${p.id}" aria-label="Découvrir ${p.nom}"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l15-8.5z"/></svg>Découvrir</span></button>${neuf(p)?'<b class="neuf">Nouveau</b>':''}</div><h3 class="fr" data-fiche="${p.id}">${p.nom}</h3><p>${p.desc}</p><div class="pied"><span class="prix">${p.prix} DT</span>${stepper(p)}</div></article>`).join('');
 const FAM=[...new Set(PRODUITS.map(p=>p.fam))];
-$('filtres').innerHTML=FAM.map(f=>`<button type="button" data-f="${f}">${f}</button>`).join('');
+$('filtres').innerHTML=FAM.map(f=>`<button type="button" data-f="${f}">${f}${NEUFS.some(p=>p.fam===f)?'<b class="neuf">Nouveau</b>':''}</button>`).join('');
+if(NEUFS.length){
+  const p=NEUFS[0],a=$('alerte');a.hidden=false;
+  a.innerHTML=`<img ${src(p.img,'72px')} alt=""><span><b class="neuf">Nouveau</b><strong>${p.nom}</strong><small>${p.prix} DT, à découvrir</small></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
+  a.onclick=()=>ouvrirFiche(p.id,a);
+}
+// page restée ouverte : l'alerte disparaît à l'heure dite
+for(const p of NEUFS)setTimeout(()=>{
+  const i=PRODUITS.indexOf(p),c=$('rail').children[i];c.classList.remove('neuve');c.querySelector('.neuf')?.remove();
+  if(!PRODUITS.some(o=>o.fam===p.fam&&neuf(o)))$('filtres').querySelector(`[data-f="${p.fam}"] .neuf`)?.remove();
+  if(p===NEUFS[0])$('alerte').hidden=true;
+},Math.min(finNeuf(p)-Date.now()+500,2e9));
 
 /* ---------- Panier ---------- */
 let qty={},choisis={};const CLE='meltin-panier',CLE2='meltin-garnitures';
@@ -32,7 +48,7 @@ const total=()=>PRODUITS.reduce((t,p)=>t+(qty[p.id]||0)*p.prix,0);
 const nombre=()=>PRODUITS.reduce((t,p)=>t+(qty[p.id]||0),0);
 function rendre(){
   const L=PRODUITS.filter(p=>qty[p.id]>0),act=document.activeElement,garde=$('cart').contains(act)&&act.dataset.i?`[data-i="${act.dataset.i}"][data-d="${act.dataset.d}"]:not(.aj)`:null;
-  $('cart').innerHTML=L.length?L.map(p=>`<div class="ligne"><img ${src(p.img,'90px')} alt=""><h3>${p.nom}</h3><b>${qty[p.id]*p.prix} DT</b>${garnies(p)?`<small>Garnitures : ${garnies(p)}</small>`:''}${stepper(p)}</div>`).join('')+`<div class="total"><span>Total</span><span class="prix">${total()} DT</span></div>`
+  $('cart').innerHTML=L.length?L.map(p=>`<div class="ligne"><img ${src(p.img,'90px')} alt=""><h3>${p.nom}</h3><b>${qty[p.id]*p.prix} DT</b>${garnies(p)?`<small>Garnitures : ${garnies(p)}</small>`:''}${p.attention?`<small class="gare">${p.attention[0]}</small>`:''}${stepper(p)}</div>`).join('')+`<div class="total"><span>Total</span><span class="prix">${total()} DT</span></div>`
     :`<div class="vide"><p>Votre panier est vide. Ajoutez des chocolats pour commander.</p><button class="btn" type="button" data-voir>Voir les chocolats</button></div>`;
   $('form').hidden=!L.length;
   document.querySelectorAll('[data-q]').forEach(q=>{const n=qty[q.dataset.q]||0;q.dataset.n=n;q.querySelector('output').textContent=n});
@@ -105,6 +121,7 @@ function remplir(p){
   if(p.pieces)inf.push(['Prix à la pièce',`${dt(p.prix/p.pieces)} ${p.unite||'le chocolat'}`]);
   inf.push(...(p.infos||[]),['Allergies',"Nos garnitures comprennent notamment noisette, pistache, speculoos et Oreo. Signalez votre allergie dans le message de commande, nous vous répondons avant de préparer."],['Paiement','À la réception, après confirmation de votre commande.']);
   $('f-texte').innerHTML=`<h2 class="fr" id="f-nom" tabindex="-1">${p.nom}</h2><p class="f-sous">${p.desc}</p><p class="f-desc">${p.texte||''}</p>
+    ${p.attention?`<div class="attention" role="note"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5L22 20.5H2z"/><path d="M12 10v4.5M12 17.6v.1"/></svg><p><strong>${p.attention[0]}</strong>${p.attention[1]||''}</p></div>`:''}
     <div class="f-achat"><span class="prix">${p.prix} DT</span>${stepper(p)}<button type="button" class="f-panier" id="f-panier" hidden></button></div>
     ${L.length?`<h3 class="fr">Choisissez vos garnitures</h3><p>Une ou plusieurs. Sans choix, nous préparons un assortiment.</p><div class="f-choix ${p.choix}" role="group" aria-label="Garnitures">${L.map(g=>`<button type="button" data-g="${g.nom}" aria-pressed="${C.includes(g.nom)}"><span><img ${src(g.img,'200px')} alt="" loading="lazy"></span>${g.nom}</button>`).join('')}</div>`:''}
     <dl class="f-infos">${inf.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
@@ -195,7 +212,7 @@ const versCarte=i=>{choix=null;aller(i*pas())};
 $('suiv').onclick=()=>versCarte(Math.round((cibleX??rail.scrollLeft)/pas())+1);
 $('prec').onclick=()=>versCarte(Math.ceil((cibleX??rail.scrollLeft)/pas()-.05)-1);
 rail.addEventListener('keydown',e=>{if(e.target!==rail)return;if(e.key==='ArrowRight'){e.preventDefault();$('suiv').click()}if(e.key==='ArrowLeft'){e.preventDefault();$('prec').click()}});
-$('filtres').addEventListener('click',e=>{const f=e.target.dataset.f;if(f){versCarte(cartes.findIndex(c=>c.dataset.fam===f));choix=f}});
+$('filtres').addEventListener('click',e=>{const f=e.target.closest('button')?.dataset.f;if(f){versCarte(cartes.findIndex(c=>c.dataset.fam===f));choix=f}});
 rail.addEventListener('wheel',()=>{cibleX=choix=null},{passive:true});rail.addEventListener('touchstart',()=>{choix=null},{passive:true});
 rail.addEventListener('focusin',e=>{if(e.target!==rail&&!tire)cibleX=null});
 rail.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;cibleX=choix=null;tire={x:e.clientX,s:rail.scrollLeft,h:[[performance.now(),e.clientX]]};bouge=0});
@@ -360,6 +377,7 @@ function image(now){
         const z=i===k?clamp(u):1+clamp((s-debut(k))/duree(k));
         if(!calme){g.img.style.transform=`scale(${(1.14-.07*z).toFixed(4)})`;g.nom.style.transform=`translateY(${((1-z)*-6).toFixed(2)}vh)`;g.nom.style.fontVariationSettings=`'SOFT' ${Math.round(z*50)},'WONK' 0`}}});
     const cur=lim>.5?k:k-1;
+    colle.classList.toggle('parti',scrollY>vh*.12);
     if(cur!==actif){actif=cur;colle.classList.toggle('voit',cur>=0);pts.forEach((b,i)=>b.setAttribute('aria-current',i===cur))}
     for(let i=0;i<=k+2&&(s>.02||i<1);i++)charger(i);
     if(U){const dehors=F<-.45||H>1.1;if(!dehors){fluide(now);liquide(t,dt,F,H,clamp(vs,-2,2),k===0&&u<.12);vide=false}else if(!vide){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);vide=true}}

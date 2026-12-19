@@ -20,6 +20,11 @@ Pour voir le site : double-clic sur `index.html`, ou clic droit > Open with Live
 Textes, garnitures au choix et lignes d'information se règlent produit par produit dans `js/produits.js`.
 Exemple pour ajouter des lignes : `infos:[["Poids","180 g"],["Conservation","3 semaines au frais"]]`
 
+## Alerte « Nouveau » (48 h)
+Dans `js/produits.js`, ajouter au produit sa date et son heure de mise en ligne (heure de Tunis) : `nouveau:"2026-12-19 15:40"`.
+L'alerte s'affiche en haut du site, dans la barre des familles et sur la carte, puis disparaît seule. Durée : `DUREE_NOUVEAU`.
+Avertissement mis en évidence : `attention:["Titre","Explication"]`.
+
 ## Commandes
 Ouvert sur ton ordinateur, le site est en mode test : aucune commande n'est envoyée.
 Une fois en ligne, les commandes partent vers l'adresse `WORKER_URL` de `js/produits.js`.

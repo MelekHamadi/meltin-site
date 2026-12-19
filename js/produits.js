@@ -5,10 +5,13 @@ const WORKER_URL="https://meltin.store-m.workers.dev/";
 const MUSIQUE=Array.from({length:16},(_,i)=>`Ressources/audio/sax-${String(i+1).padStart(2,"0")}.mp3`);
 const VOLUME=0.45; // de 0 à 1
 const APERCU=location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname);
+const DUREE_NOUVEAU=48; // durée de l'alerte « Nouveau », en heures
 /* PRODUITS
    img    : photo          video : clip du pop-up et du survol (facultatif : sans clip, la photo s'anime)
    pieces : nombre de chocolats (affiche le prix à la pièce)
    choix  : garnitures au choix ("coffret", "pot" ou rien)
+   nouveau: date et heure d'ajout (heure de Tunis), ex. "2026-12-19 15:40" : alerte « Nouveau » pendant DUREE_NOUVEAU heures, puis elle disparaît seule
+   attention: avertissement mis en évidence sur la fiche et dans le panier, ex. ["Titre","Explication"]
    texte  : description    infos : lignes en plus, ex. [["Poids","180 g"],["Conservation","3 semaines au frais"]] */
 const PRODUITS=[
  {id:1,fam:"Coffrets",nom:"Coffret Melt'in",img:"Ressources/hd/coffret12.webp",video:"Ressources/videos/coffret12.mp4",desc:"Boîte de 12",pieces:12,choix:"coffret",prix:30,infos:[],
@@ -27,6 +30,10 @@ const PRODUITS=[
   texte:"Le grand format de nos billes au chocolat, pour les soirées film et les invités qui restent."},
  {id:8,fam:"Noël",nom:"Sapin Melt'in",img:"Ressources/hd/sapin.webp",video:"Ressources/videos/sapin.mp4",desc:"Sapin de Noël",prix:45,infos:[],
   texte:"Un sapin tout en chocolat, décoré de billes colorées et noué d'un ruban. Il est déjà emballé, il ne reste qu'à l'offrir."},
+ {id:11,fam:"Nounours",nom:"Nounours Melt'in",img:"Ressources/hd/nounours.webp",video:"Ressources/videos/nounours.mp4",desc:"Nounours en chocolat, surprise à l'intérieur",prix:25,nouveau:"2026-12-19 15:40",
+  attention:["Contient un petit objet qui ne se mange pas","Ouvrez le nounours et retirez la surprise avant de le donner à un enfant. Ne convient pas aux enfants de moins de 3 ans : risque d'étouffement."],
+  infos:[["Présentation","Boîte kraft à fenêtre, fermée par un nœud"]],
+  texte:"Un nounours tout en chocolat, et une petite surprise cachée à l'intérieur. Laquelle ? Il faudra l'ouvrir pour le savoir."},
  {id:9,fam:"Kunefa",nom:"Melt'in kunefa pistache",img:"Ressources/hd/barres-pistache.webp",video:"Ressources/videos/barres-pistache.mp4",desc:"3 barres",pieces:3,unite:"la barre",prix:40,infos:[],coeur:"Ressources/hd/kunefa-pistache.webp",
   texte:"Trois barres épaisses, un cœur de kunefa et de pistache. Ça craque, puis ça fond."},
  {id:10,fam:"Kunefa",nom:"Melt'in kunefa noisette",img:"Ressources/hd/barres-noisette.webp",video:"Ressources/videos/barres-noisette.mp4",desc:"3 barres",pieces:3,unite:"la barre",prix:35,infos:[],coeur:"Ressources/hd/kunefa-noisette.webp",
